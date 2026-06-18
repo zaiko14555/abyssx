@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AbyssSMP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Outfit:wght@300;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables */
+        :root {
+            --bg-color: #0B0B0B;
+            --primary: #6E3BFF;
+            --primary-glow: rgba(110, 59, 255, 0.6);
+            --primary-light: #9B7BFF;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #FFFFFF;
+            --text-muted: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .nav-links a {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        /* Ambient Background Glow */
+        .ambient-glow {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 80vw;
+            height: 80vh;
+            background: radial-gradient(circle, rgba(110,59,255,0.1) 0%, rgba(11,11,11,0) 70%);
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Background Particles */
+        #particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background-color: var(--primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            box-shadow: 0 0 10px var(--primary-glow);
+            animation: float-up linear infinite;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            20% { opacity: 0.5; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-20vh) scale(1.5); opacity: 0; }
+        }
+
+        /* Intro Sequence */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #000000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .intro-logo {
+            width: 120px;
+            height: 120px;
+            background: var(--glass-bg);
+            border: 2px solid var(--primary-glow);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.8);
+            box-shadow: 0 0 30px var(--primary-glow);
+            transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .intro-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .intro-logo.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .intro-text {
+            margin-top: 30px;
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: 10px;
+            color: var(--text-main);
+            text-shadow: 0 0 20px var(--primary-glow);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transition-delay: 0.5s;
+        }
+
+        .intro-text.active {
+            opacity: 1;
+            transform: translateY(0);
+            letter-spacing: 4px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(11, 11, 11, 0.5);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: transform 0.4s ease;
+        }
+
+        .nav-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            object-fit: cover;
+            box-shadow: 0 0 15px var(--primary-glow);
+            background: var(--primary-glow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-light);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Main Content */
+        main {
+            padding-top: 100px;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .hero-logo {
+            width: 180px;
+            height: 180px;
+            border-radius: 40px;
+            margin-bottom: 30px;
+            object-fit: cover;
+            box-shadow: 0 0 40px rgba(110,59,255,0.2);
+            border: 1px solid var(--primary-glow);
+            animation: float 6s ease-in-out infinite;
+            background: linear-gradient(135deg, rgba(110,59,255,0.2), rgba(110,59,255,0.05));
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 40px;
+            background: linear-gradient(to right, #FFF, var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(110,59,255,0.3));
+        }
+
+        .ip-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 10px;
+        }
+
+        .ip-box {
+            background: rgba(110, 59, 255, 0.08);
+            border: 1px solid var(--primary-glow);
+            padding: 24px;
+            border-radius: 24px;
+            text-align: left;
+            flex: 1;
+            min-width: 300px;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .ip-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(110, 59, 255, 0.15);
+        }
+
+        .ip-box h3 {
+            color: var(--primary-light);
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .ip-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            gap: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .ip-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .ip-text-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ip-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ip-text {
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-copy-small {
+            background: linear-gradient(45deg, var(--primary), #8B5DFF);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 10px rgba(110,59,255,0.3);
+        }
+
+        .btn-copy-small:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* Versions Section */
+        .versions-container {
+            display: flex;
+            gap: 24px;
+            margin-top: 60px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .version-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 24px 40px;
+            border-radius: 24px;
+            min-width: 200px;
+            transition: all 0.4s ease;
+        }
+
+        .version-card:hover {
+            border-color: var(--primary-glow);
+            transform: translateY(-5px);
+            background: rgba(110, 59, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(110, 59, 255, 0.1);
+        }
+
+        .version-title {
+            font-size: 1.2rem;
+            color: var(--primary-light);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .version-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Gallery Section */
+        .gallery-section {
+            padding: 100px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 60px;
+            color: var(--text-main);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.05));
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--primary-glow);
+            box-shadow: 0 15px 40px var(--primary-glow);
+            z-index: 10;
+        }
+
+        .gallery-item:hover .gallery-img {
+            transform: scale(1.1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(11,11,11,0.8), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 60px;
+            background: rgba(11, 11, 11, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        footer h3 {
+            color: var(--primary-light);
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(110, 59, 255, 0.15);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--primary-glow);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px var(--primary-glow);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .toast-icon::after {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 2px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        /* Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3.5rem; }
+            .nav-links { display: none; /* Can add hamburger menu later if needed */ }
+            .versions-container { flex-direction: column; width: 100%; max-width: 300px; margin: 40px auto 0; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .intro-text { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Intro Sequence Overlay -->
+    <div id="intro-overlay">
+        <div class="intro-logo">
+            <!-- Replace 'src' below with your intro logo path -->
+            <img src="1logo.jpg" alt="AbyssSMP Logo">
+        </div>
+        <div class="intro-text">AbyssSMP</div>
+    </div>
+
+    <!-- Ambient Background effects -->
+    <div class="ambient-glow"></div>
+    <div id="particles-container"></div>
+
+    <!-- Navigation -->
+    <nav>
+        <!-- Replace 'src' below with your small nav logo path -->
+        <img src="1logo.jpg" alt="Nav Logo" class="nav-logo">
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#home">Server IP</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <!-- Replace 'src' below with your main hero logo path -->
+            <img src="1logo.jpg" alt="Main Server Logo" class="hero-logo reveal">
+            
+            <h1 class="reveal" style="transition-delay: 0.1s;">AbyssSMP</h1>
+            
+            <div class="ip-container reveal" style="transition-delay: 0.2s;">
+                <div class="ip-box">
+                    <h3>Java Edition</h3>
+                    <div class="ip-row">
+                        <div class="ip-text-group">
+                            <span class="ip-label">Server IP</span>
+                            <span class="ip-text">abysssmp1.aternos.me:24596</span>
+                        </div>
+                        <button class="btn-copy-small" onclick="copySpecificText(event, 'abysssmp1.aternos.me:24596', 'Java IP')">Copy</button>
+                    </div>
+                </div>
+                
+                <div class="ip-box">
+                    <h3>Bedrock Edition</h3>
+                    <div class="ip-row">
+                        <div class="ip-text-group">
+                            <span class="ip-label">Server IP</span>
+                            <span class="ip-text">abysssmp1.aternos.me</span>
+                        </div>
+                        <button class="btn-copy-small" onclick="copySpecificText(event, 'abysssmp1.aternos.me', 'Bedrock IP')">Copy</button>
+                    </div>
+                    <div class="ip-row">
+                        <div class="ip-text-group">
+                            <span class="ip-label">Port</span>
+                            <span class="ip-text">24596</span>
+                        </div>
+                        <button class="btn-copy-small" onclick="copySpecificText(event, '24596', 'Bedrock Port')">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="versions-container reveal" style="transition-delay: 0.3s;">
+                <div class="version-card">
+                    <div class="version-title">Java Edition</div>
+                    <div class="version-value">1.26+</div>
+                </div>
+                <div class="version-card">
+                    <div class="version-title">Bedrock Edition</div>
+                    <div class="version-value">Supported</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section id="gallery" class="gallery-section">
+            <h2 class="section-title reveal">Gallery</h2>
+            <div class="gallery-grid">
+                
+                <!-- Gallery Item 1 -->
+                <div class="gallery-item reveal">
+                    <!-- Replace 'src' below with your photo path (e.g. src="images/photo1.jpg") -->
+                    <img src="111.jpg" alt="Gallery Photo 1" class="gallery-img">
+                    <div class="gallery-overlay"></div>
+                </div>
+                
+                <!-- Gallery Item 2 -->
+                <div class="gallery-item reveal" style="transition-delay: 0.1s;">
+                    <!-- Replace 'src' below with your photo path -->
+                    <img src="222.jpg" alt="Gallery Photo 2" class="gallery-img">
+                    <div class="gallery-overlay"></div>
+                </div>
+                
+                <!-- Gallery Item 3 -->
+                <div class="gallery-item reveal" style="transition-delay: 0.2s;">
+                    <!-- Replace 'src' below with your photo path -->
+                    <img src="333.png" alt="Gallery Photo 3" class="gallery-img">
+                    <div class="gallery-overlay"></div>
+                </div>
+                
+                <!-- Gallery Item 4 -->
+                <div class="gallery-item reveal" style="transition-delay: 0.3s;">
+                    <!-- Replace 'src' below with your photo path -->
+                    <img src="444.png" alt="Gallery Photo 4" class="gallery-img">
+                    <div class="gallery-overlay"></div>
+                </div>
+                
+                <!-- Gallery Item 5 -->
+                <div class="gallery-item reveal" style="transition-delay: 0.4s;">
+                    <!-- Replace 'src' below with your photo path -->
+                    <img src="555.png" alt="Gallery Photo 5" class="gallery-img">
+                    <div class="gallery-overlay"></div>
+                </div>
+                
+                <!-- Gallery Item 6 -->
+                <div class="gallery-item reveal" style="transition-delay: 0.5s;">
+                    <!-- Replace 'src' below with your photo path -->
+                    <img src="666.png" alt="Gallery Photo 6" class="gallery-img">
+                    <div class="gallery-overlay"></div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <h3>AbyssSMP</h3>
+        <p>&copy; <span id="year"></span> All rights reserved.</p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span class="toast-icon"></span>
+        Server IP copied to clipboard!
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Set Current Year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Particle Generation for Background
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            const particleCount = 40;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random properties
+                const size = Math.random() * 4 + 1; // 1px to 5px
+                const left = Math.random() * 100; // 0% to 100%
+                const duration = Math.random() * 15 + 10; // 10s to 25s
+                const delay = Math.random() * 15; // 0s to 15s
+
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${left}vw`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+
+                container.appendChild(particle);
+            }
+        }
+
+        // Intro Sequence Logic
+        function handleIntro() {
+            const overlay = document.getElementById('intro-overlay');
+            const logo = document.querySelector('.intro-logo');
+            const text = document.querySelector('.intro-text');
+            
+            // Check if intro has been played in this session
+            if (!sessionStorage.getItem('introPlayed')) {
+                // Prevent scrolling during intro
+                document.body.style.overflow = 'hidden';
+                window.scrollTo(0, 0);
+
+                setTimeout(() => {
+                    logo.classList.add('active');
+                }, 500);
+
+                setTimeout(() => {
+                    text.classList.add('active');
+                }, 1000);
+
+                setTimeout(() => {
+                    overlay.style.opacity = '0';
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                        document.body.style.overflowX = 'hidden';
+                        // Trigger scroll animations immediately after intro
+                        checkReveal();
+                    }, 1200); // Wait for fade out
+                }, 3500);
+
+                sessionStorage.setItem('introPlayed', 'true');
+            } else {
+                // Skip intro
+                overlay.style.display = 'none';
+                checkReveal();
+            }
+        }
+
+        // Copy IP Functionality
+        function copySpecificText(e, text, label) {
+            e?.preventDefault();
+            
+            // Use modern clipboard API with fallback
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showToast(label));
+            } else {
+                // Fallback for non-HTTPS or iframe restrictions
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";
+                textArea.style.left = "-999999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(label);
+                } catch (err) {
+                    console.error('Failed to copy text', err);
+                }
+                textArea.remove();
+            }
+        }
+
+        // Toast Notification Logic
+        function showToast(label) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<span class="toast-icon"></span> ${label} copied to clipboard!`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        // Scroll Reveal Animation via Intersection Observer
+        function checkReveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            });
+
+            reveals.forEach(reveal => {
+                observer.observe(reveal);
+            });
+        }
+
+        // Navbar blur effect on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.style.background = 'rgba(11, 11, 11, 0.85)';
+                nav.style.boxShadow = '0 5px 20px rgba(0,0,0,0.5)';
+            } else {
+                nav.style.background = 'rgba(11, 11, 11, 0.5)';
+                nav.style.boxShadow = 'none';
+            }
+        });
+
+        // Initialize everything on load
+        window.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            handleIntro();
+        });
+
+    </script>
+</body>
+</html>
